@@ -1,0 +1,89 @@
+appId: com.example.maestrotest
+
+env:
+  searchInputField: "com.example.maestrotest:id/etSearch"
+  bookTitle: "com.example.maestrotest:id/tvAuthor"
+  coinBtn: "com.example.maestrotest:id/tvCoinBalance"
+  currBalance: "com.example.maestrotest:id/tvCurrentBalance"
+  coins: "com.example.maestrotest:id/tvCoins"
+  purchaseBtn: "com.example.maestrotest:id/btnPurchase"
+
+---
+
+# Launch App
+- launchApp:
+    appId: com.example.maestrotest
+
+# Dashboard page
+- assertVisible: "Dashboard"
+
+
+# Performing Search Functionality
+- assertVisible:
+    id: ${searchInputField}
+- tapOn:
+    id: ${searchInputField}
+- inputText: "Book Club Discussion"
+- assertVisible:
+    text: "Book Club Discussion"
+    index: 1
+- eraseText
+- hideKeyboard
+
+
+# fetch the current Title at index 0 before scroll
+- copyTextFrom:
+    id: ${bookTitle}
+    index: 0
+
+# Performing Scroll
+- repeat:
+    times: 5
+    commands:
+      - scroll
+
+# fetch the current Title at index 0 after scroll
+- copyTextFrom:
+    id: ${bookTitle}
+    index: 0
+
+# compare both title if both unequal
+- assertTrue:
+    condition: "${maestro.copiedText[0] != maestro.copiedText[1]}"
+
+# Click on purchase Coin
+- assertVisible:
+    id: ${coinBtn}
+- tapOn:
+    id: ${coinBtn}
+
+- assertVisible: "Coin Packages"
+
+# 1. Fetch initial balance
+- copyTextFrom:
+    id: ${currBalance}
+
+# 2. Fetch coins purchased
+- copyTextFrom:
+    id: ${coins}
+    index: 0
+
+# 3. Tap on Purchase button
+- tapOn:
+    id: ${purchaseBtn}
+    index: 0
+
+# 4. Fetch updated balance after purchase
+- copyTextFrom:
+    id: ${currBalance}
+
+# 5. Assert arithmetic holds: initial + purchased == after
+- evalScript: |
+    const [initialCoins, purchaseCoins, updatedCoins] = maestro.copiedText;
+    if (Number(initialCoins) + Number(purchaseCoins) !== Number(updatedCoins)) {
+      throw new Error("Balance calculation is incorrect: " + initialCoins + " + " + purchaseCoins + " ≠ " + updatedCoins);
+    }
+
+- back
+
+- stopApp: com.example.maestrotest

@@ -1,0 +1,107 @@
+appId: com.example.maestrotest
+
+env:
+  enterNumberTextField: "com.example.maestrotest:id/etMobileNumber"
+  enterOTPTextField: "com.example.maestrotest:id/etOtp"
+  loginBtn: "com.example.maestrotest:id/btnLogin"
+  chooseAvatar: "com.example.maestrotest:id/tvAvatar"
+  continueBtn: "com.example.maestrotest:id/btnContinue"
+  errorMessages: "com.example.maestrotest:id/textinput_error"
+  wrongMobileNumber: "93544780"
+  wrongOtp: "1234"
+  mobileNumber: "9354478026"
+  otp: "123456"
+  usernameTextField: "com.example.maestrotest:id/etUsername"
+  incorrectUsername: "$%&@"
+  correctUsername: "Yogesh"
+
+---
+
+# Launch App
+- launchApp:
+    appId: com.example.maestrotest
+
+- assertVisible: "Welcome Back!"
+
+# Entering Number < 10 Digits
+- assertVisible:
+    id: ${enterNumberTextField}
+- tapOn:
+    id: ${enterNumberTextField}
+- inputText: ${wrongMobileNumber}
+- assertVisible:
+    id: ${errorMessages}
+- eraseText
+# Entering Correct Mobile Number
+- inputText: ${mobileNumber}
+
+
+# Entering OPT < 6 Digits
+- assertVisible:
+    id: ${enterOTPTextField}
+- tapOn:
+    id: ${enterOTPTextField}
+- inputText: ${wrongOtp}
+- assertVisible: "OTP must be 6 digits"
+- eraseText
+# Entering correct OTP
+- inputText: ${otp}
+
+- hideKeyboard
+
+# Login complete
+- assertVisible:
+    id: ${loginBtn}
+- tapOn:
+    id: ${loginBtn}
+
+
+# Onboarding to App
+- assertVisible: "Let's Get Started!"
+- assertVisible:
+    id: ${usernameTextField}
+- tapOn:
+    id: ${usernameTextField}
+# Entering Special Characters
+- inputText: ${incorrectUsername}
+- assertVisible: "Username can only contain letters, numbers, and underscores"
+- eraseText
+# Entering correct Name
+- inputText: ${correctUsername}
+- hideKeyboard
+
+
+# Selecting Interest
+- assertVisible: "Cricket"
+- tapOn: "Cricket"
+- assertVisible: "Music"
+- tapOn: "Music"
+- assertVisible: "Photography"
+- tapOn: "Photography"
+
+
+# Choosing Avatar
+- assertVisible:
+    id: ${chooseAvatar}
+    index: 2
+- tapOn:
+    id: ${chooseAvatar}
+    index: 2
+
+
+# Clicking on Continue CTA
+- repeat:
+    while:
+      notVisible: "Continue"
+    commands:
+      - scroll
+
+- tapOn:
+    id: ${continueBtn}
+
+# Navigating to Dashboard
+- runFlow:
+    file: Dashboard.yaml
+
+- clearState: com.example.maestrotest
+- stopApp: com.example.maestrotest
